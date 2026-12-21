@@ -1,0 +1,30 @@
+services:
+  wiregate:
+    build: .
+    container_name: wiregate-stage
+    network_mode: host
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      DATA_DIR: /data
+      PANEL_BIND: ${PANEL_BIND:-127.0.0.1}
+      PANEL_PORT: ${PANEL_PORT:-18080}
+      PANEL_SECURE_COOKIE: ${PANEL_SECURE_COOKIE:-0}
+      TELEGRAM_WEBAPP_URL: ${TELEGRAM_WEBAPP_URL:-}
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; host = os.environ['PANEL_BIND']; host = '127.0.0.1' if host == '0.0.0.0' else host; port = os.environ['PANEL_PORT']; urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f'http://{host}:{port}/healthz', timeout=2)"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+      start_period: 10s

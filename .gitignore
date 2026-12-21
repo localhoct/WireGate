@@ -1,0 +1,13 @@
+.env
+.env.*
+data/
+__pycache__/
+*.pyc
+
+session.md
+*.conf
+*.pem
+*.key
+*.token
+*.sqlite*
+*.zip

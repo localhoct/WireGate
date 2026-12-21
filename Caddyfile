@@ -1,0 +1,14 @@
+{
+	admin off
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
+
+panel.example.com {
+	encode zstd gzip
+	reverse_proxy unix//run/wiregate/panel.sock {
+		header_up X-Real-IP {remote_host}
+	}
+}
